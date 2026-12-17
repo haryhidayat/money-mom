@@ -30,7 +30,7 @@ Folder `Money Mom` berisi database sekarang sudah ada di Google Drive.
 3. Isi **Execute as: Me** dan **Who has access: Anyone**.
 4. Klik **Deploy**, lalu salin **Web app URL** yang berakhiran `/exec`.
 
-Untuk mengecek, buka URL itu di browser. Hasil yang benar: `{"success":true,"message":"Money Mom aktif.","versi":2}`
+Untuk mengecek, buka URL itu di browser. Hasil yang benar: `{"success":true,"message":"Money Mom aktif.","versi":3}`
 
 "Anyone" diperlukan supaya aplikasi bisa tersambung. Data tetap hanya terbuka dengan link pribadi.
 
@@ -90,15 +90,17 @@ Bila nanti memasukkan catatan lama, saldo ikut berubah. Samakan lagi lewat **+ >
 
 ---
 
-## Memperbarui dari versi 1 ke versi 2
+## Memperbarui ke versi 3
 
-Versi 2 menambah Sesuaikan Saldo, pilihan ikon dan warna kategori, serta edit kategori. Kerjakan Google dulu, baru GitHub.
+Versi 3 menambah menu Penjualan (Pulsa, PLN, PDAM, Telkom) dan statistik penjualannya. Versi ini juga berisi semua fitur versi 2. Kerjakan Google dulu, baru GitHub.
 
 1. Di Apps Script, ganti seluruh isi `Kode.gs` dengan yang baru, lalu **Ctrl+S**.
 2. Jalankan `setupAppEnvironment` sekali lagi. Data dan link pribadi tidak berubah.
 3. **Deploy > Manage deployments > ikon pensil > Version: New version > Deploy**.
-4. Buka URL `/exec`. Harus ada tulisan `"versi":2`.
-5. Salin isi `money-mom.zip` yang baru ke folder proyek lama dan pilih **Replace**, lalu `git add .`, `git commit -m "Versi 2"`, dan `git push`.
+4. Buka URL `/exec`. Harus ada tulisan `"versi":3`.
+5. Salin isi `money-mom.zip` yang baru ke folder proyek lama dan pilih **Replace**, lalu `git add .`, `git commit -m "Versi 3"`, dan `git push`.
+
+Catatan pulsa yang lama dipindahkan otomatis ke Penjualan saat aplikasi pertama dibuka. Saldo tidak berubah.
 
 ## Mengubah aplikasi nanti
 

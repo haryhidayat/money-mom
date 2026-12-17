@@ -23,7 +23,7 @@ const Pdf = (() => {
       y -= 12; butuh(50); teks(k.judul, 45, y, 13, true); y -= 18;
       k.isi.forEach((r) => { butuh(16); teks(potong(r[0], 10.5, 260), 53, y, 10.5); teks(r[1], 480, y, 10.5, false, true); teks(r[2], 542, y, 10.5, false, true); y -= 16; });
     });
-    const kepala = () => { kotak(45, y - 6, 505, 19, '0.812 0.765 0.961'); teks('Tanggal', 53, y, 10, true); teks('Keterangan', 115, y, 10, true); teks('Kategori', 280, y, 10, true); teks('Masuk', 460, y, 10, true, true); teks('Keluar', 542, y, 10, true, true); y -= 20; };
+    const kepala = () => { kotak(45, y - 6, 505, 19, '0.812 0.765 0.961'); teks('Tanggal', 53, y, 10, true); const n = d.kolom || ['Keterangan', 'Kategori', 'Masuk', 'Keluar']; teks(n[0], 115, y, 10, true); teks(n[1], 280, y, 10, true); teks(n[2], 460, y, 10, true, true); teks(n[3], 542, y, 10, true, true); y -= 20; };
     y -= 14; butuh(60); teks('Transaksi', 45, y, 13, true); y -= 20; kepala();
     if (!d.transaksi.length) teks('Belum ada transaksi.', 53, y, 10);
     d.transaksi.forEach((r) => { if (butuh(16)) kepala(); teks(r[0], 53, y, 9.5); teks(potong(r[1], 9.5, 158), 115, y, 9.5); teks(potong(r[2], 9.5, 95), 280, y, 9.5); teks(r[3], 460, y, 9.5, false, true); teks(r[4], 542, y, 9.5, false, true); y -= 16; });

@@ -93,8 +93,8 @@ const Data = (() => {
         }
         const r = await panggil('muat', { rev: db.rev });
         if (!r.success) throw r;
-        if ((r.versi || 1) < 2) pendengar.versi();
         if (!r.sama) { pakaiServer(r); await tulis({ db }); berubah = true; }
+        pendengar.versi(r.versi || 1);
       } while (ulangi || antrean.length);
       percobaan = 0; setKeadaan('ok');
     } catch (e) {
