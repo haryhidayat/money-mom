@@ -46,7 +46,7 @@
   const rupa = (k) => (k ? { nama: k.nama, ikon: IKON[k.ikon] ? k.ikon : IKON[k.nama] && PILIH_IKON.includes(k.nama) ? k.nama : 'lain', warna: /^#[0-9A-Fa-f]{6}$/.test(k.warna) ? k.warna : warnaKat(k.nama) } : { nama: 'Lainnya', ikon: 'lain', warna: '#7C8FD6' });
   const rupaId = (id) => rupa(Data.tabel('Kategori')[id]);
   const tema = () => (TEMA[Data.atur('tema')] ? Data.atur('tema') : 'lavender');
-  const avatar = (t) => `img/${(t || Data.atur('avatar')) === 'hijab' ? 'hijab' : 'cepol'}_${tema()}.webp`;
+  const avatar = (t) => `img/${(t || Data.atur('avatar')) === 'hijab' ? 'hijab' : 'momi'}_${tema()}.webp`;
   const potret = () => (fotoProfil && Data.atur('foto_profil') ? `<img class="potret asli" src="${fotoProfil}" alt="Foto profil">` : `<img class="potret" src="${avatar()}" alt="Avatar" width="512" height="512">`);
 
   function pasangTema() {
@@ -84,9 +84,9 @@
     return `<div class="kartu statistik"><div class="antara">
       <div class="seg">${tombolPilih('jenis', 'KELUAR', 'Keluar', P.jenis === 'KELUAR', '')}${tombolPilih('jenis', 'MASUK', 'Masuk', P.jenis === 'MASUK', '')}</div>
       ${pilihBulan()}</div>
-      <div class="donat" role="img" aria-label="Diagram per kategori: ${esc(r.isi.map((k) => `${k.nama} ${k.p}%`).join(', ') || 'belum ada data')}" style="background:${r.total ? `conic-gradient(${iris.join(',')})` : 'var(--latar)'}">
+      <div class="dua-sisi"><div class="donat" role="img" aria-label="Diagram per kategori: ${esc(r.isi.map((k) => `${k.nama} ${k.p}%`).join(', ') || 'belum ada data')}" style="background:${r.total ? `conic-gradient(${iris.join(',')})` : 'var(--latar)'}">
       <div><span>${P.jenis === 'KELUAR' ? 'Pengeluaran' : 'Pemasukan'}</span><b>${rp(r.total)}</b></div></div>
-      ${r.isi.map((k) => `<div class="baris-kat"><i style="background:${k.warna}"></i><span>${esc(k.nama)}</span><b>${rp(k.n)}</b><small>${k.p || '<1'}%</small></div>`).join('') || `<p class="kosong">Belum ada catatan ${P.bulan === 'semua' ? 'di dompet ini' : 'di bulan ini'}.</p>`}</div>`;
+      <div class="kats-daftar">${r.isi.map((k) => `<div class="baris-kat"><i style="background:${k.warna}"></i><span>${esc(k.nama)}</span><b>${rp(k.n)}</b><small>${k.p || '<1'}%</small></div>`).join('') || `<p class="kosong">Belum ada catatan ${P.bulan === 'semua' ? 'di dompet ini' : 'di bulan ini'}.</p>`}</div></div></div>`;
   }
   function info(x) {
     const pindah = x.sumber === 'PINDAH', ssi = x.sumber === 'PENYESUAIAN', b = x.sumber === 'BAYAR_HUTANG' ? Data.tabel('Pembayaran')[x.ref_id] : null, hb = b && Data.tabel('Hutang')[b.hutang_id], kat = namaKat(x.kategori_id);
@@ -166,14 +166,14 @@
       const atas = `<div class="antara"><h1 class="judul">Laporan</h1><button type="button" class="aksi ikon-teks" data-aksi="pdf">${ikon('unduh', 18)}Unduh PDF</button></div><div class="seg lebar">${tombolPilih('sub', 'uang', 'Keuangan', P.sub === 'uang', '')}${tombolPilih('sub', 'jual', 'Penjualan', P.sub === 'jual', '')}</div>`;
       if (P.sub === 'jual') return atas + halamanJual();
       const l = laporan();
-      return `${atas}${kartuDompet()}
-        <div class="kartu ringkas">${l.ringkas.map((r) => `<div class="antara"><span class="redup">${r[0]}</span><b>${r[1]}</b></div>`).join('')}</div>${kartuStatistik()}
+      return `${atas}<div class="bagian">${kartuDompet()}
+        <div class="kartu ringkas">${l.ringkas.map((r) => `<div class="antara"><span class="redup">${r[0]}</span><b>${r[1]}</b></div>`).join('')}</div></div>${kartuStatistik()}
         <h2 class="subjudul">Transaksi ${esc(namaDompet(P.dompet))}, ${namaBulan(P.bulan)}</h2>${kotakCari('laporan', 'Cari transaksi')}<div class="isi-daftar">${DAFTAR.laporan()}</div>`;
     },
     profil() {
       const av = Data.atur('foto_profil') ? '' : Data.atur('avatar') || 'cepol', tm = tema(), kat = (j) => `<div class="atur-kat">${Data.kategori(j, true).map((k) => `<button type="button" class="${k.aktif ? '' : 'mati'}" data-aksi="kelola" data-tabel="Kategori" data-nilai="${k.id}" aria-label="Ubah kategori ${esc(k.nama)}">${ubin(rupa(k).ikon, rupa(k).warna, 'kecil')}<span class="isi"><span>${esc(k.nama)}</span>${k.aktif ? '' : '<small>nonaktif</small>'}</span>${ikon('pensil', 15)}</button>`).join('')}</div><button type="button" class="kecil-aksi" data-aksi="kelola" data-tabel="Kategori" data-jenis="${j}">+ Tambah kategori</button>`;
       return `<h1 class="judul">Profil</h1><div class="profil"><div class="bundar">${potret()}</div><div class="isi"><label>Nama panggilan<input type="text" maxlength="14" data-ubah="nama" value="${esc(Data.atur('nama') || 'Momi')}" autocomplete="off"></label><label class="aksi berkas">Ganti foto<input type="file" accept="image/*" data-ubah="fotoProfil"></label></div></div>
-        <div class="kartu blok"><h2>Avatar</h2><div class="dua">${[['cepol', 'Cepol'], ['hijab', 'Hijab']].map((a) => `<button type="button" class="pilih-avatar" data-aksi="avatar" data-nilai="${a[0]}" aria-pressed="${av === a[0]}"><img src="${avatar(a[0])}" alt="" width="62" height="62">${a[1]}</button>`).join('')}</div></div>
+        <div class="kartu blok"><h2>Avatar</h2><div class="dua">${[['cepol', 'Momi'], ['hijab', 'Hijab']].map((a) => `<button type="button" class="pilih-avatar" data-aksi="avatar" data-nilai="${a[0]}" aria-pressed="${av === a[0]}"><img src="${avatar(a[0])}" alt="" width="62" height="62">${a[1]}</button>`).join('')}</div></div>
         <div class="kartu blok"><h2>Warna aplikasi</h2><div class="tiga">${Object.keys(TEMA).map((k) => `<button type="button" class="pilih-tema" data-aksi="tema" data-nilai="${k}" aria-pressed="${tm === k}" style="background:${TEMA[k][1]};--ini:${TEMA[k][3]}"><span><i style="background:${TEMA[k][2]}"></i><i style="background:${TEMA[k][3]}"></i></span>${TEMA[k][0]}</button>`).join('')}</div></div>
         <div class="kartu blok"><h2>Dompet</h2>${Data.dompet(true).map((d) => `<button type="button" class="baris-dompet${d.aktif ? '' : ' mati'}" data-aksi="kelola" data-tabel="Dompet" data-nilai="${d.id}"><span>${esc(d.nama)}${d.aktif ? '' : ' (nonaktif)'}</span><b>${rp(Data.h().saldo[d.id] || 0)}</b></button>`).join('')}<button type="button" class="kecil-aksi" data-aksi="kelola" data-tabel="Dompet">+ Tambah dompet</button> <button type="button" class="kecil-aksi" data-aksi="buka" data-nilai="sesuai">Sesuaikan saldo</button></div>
         <div class="kartu blok"><h2>Kategori pengeluaran</h2>${kat('KELUAR')}</div><div class="kartu blok"><h2>Kategori pemasukan</h2>${kat('MASUK')}</div><div class="kartu blok"><h2>Kategori penjualan</h2>${kat('PENJUALAN')}</div>
@@ -201,8 +201,8 @@
     const o = perOrang(ps);
     return `<div class="total-hutang untung-jual"><div><span>Untung ${P.bulan === 'semua' ? 'semua bulan' : namaBulan(P.bulan)}</span><b>${rp(t.untung)}</b></div>${pilihBulan()}</div>
       <div class="kartu ringkas">${[['Transaksi', t.n], ['Total penjualan', rp(t.jual)], ['Modal', rp(t.modal)], ['Belum dibayar pelanggan', rp(t.sisa)]].map((r) => `<div class="antara"><span class="redup">${r[0]}</span><b>${r[1]}</b></div>`).join('')}</div>
-      <div class="kartu blok"><h2>Keuntungan per bulan</h2><div class="batang">${bln.map((b, i) => `<button type="button" data-aksi="pilihBulan" data-nilai="${b}" aria-pressed="${P.bulan === b}" aria-label="${namaBulan(b)}, untung ${rp(u[i])}"><b class="${u[i] < 0 ? 'lebih' : ''}">${pendek(u[i])}</b><span><i style="transform:scaleY(${Math.max(0, u[i]) / maks})"></i></span><small>${BLN[+b.slice(5) - 1]}</small></button>`).join('')}</div></div>
-      ${ps.length ? `<h2 class="subjudul">Per kategori penjualan</h2><div class="kartu daftar">${isi(perProduk(ps), 'produk')}</div><h2 class="subjudul">Per pelanggan</h2><div class="kartu daftar">${isi(o.slice(0, P.banyak), 'orang')}</div>${lagi(o.length)}` : `<div class="kartu kosong">Belum ada penjualan${P.bulan === 'semua' ? '' : ' di ' + namaBulan(P.bulan)}.</div>`}`;
+      <div class="kartu blok bulanan"><h2>Keuntungan per bulan</h2><div class="batang">${bln.map((b, i) => `<button type="button" data-aksi="pilihBulan" data-nilai="${b}" aria-pressed="${P.bulan === b}" aria-label="${namaBulan(b)}, untung ${rp(u[i])}"><b class="${u[i] < 0 ? 'lebih' : ''}">${pendek(u[i])}</b><span><i style="transform:scaleY(${Math.max(0, u[i]) / maks})"></i></span><small>${BLN[+b.slice(5) - 1]}</small></button>`).join('')}</div></div>
+      ${ps.length ? `<div class="bagian"><h2 class="subjudul">Per kategori penjualan</h2><div class="kartu daftar">${isi(perProduk(ps), 'produk')}</div></div><div class="bagian"><h2 class="subjudul">Per pelanggan</h2><div class="kartu daftar">${isi(o.slice(0, P.banyak), 'orang')}</div>${lagi(o.length)}</div>` : `<div class="kartu kosong">Belum ada penjualan${P.bulan === 'semua' ? '' : ' di ' + namaBulan(P.bulan)}.</div>`}`;
   }
   const lagi = (n) => (n > P.banyak ? `<button type="button" class="kecil-aksi" data-aksi="lagi">Tampilkan lebih banyak</button>` : '');
   function infoData() {
@@ -303,21 +303,23 @@
     $('#hal-' + t).innerHTML = HAL[t](); }
   const tertunda = new Set();
   function gambarMenu() {
+    const siapa = `<button type="button" class="siapa" data-aksi="tab" data-nilai="profil" aria-label="Buka profil"><span class="bundar">${potret()}</span><b class="satu">Hai, ${esc(Data.atur('nama') || 'Momi')}!</b></button>`;
     const n = (id, l, i) => `<button type="button" data-aksi="tab" data-nilai="${id}">${ikon(i)}<span>${l}</span></button>`;
-    $('#menu').innerHTML = n('beranda', 'Beranda', 'home') + n('baru', 'Baru Saja', 'jam') + `<button type="button" class="plus" data-aksi="pilih" aria-label="Catat baru">${ikon('tambah', 30)}</button>` + n('hutang', 'Hutang', 'nota') + n('laporan', 'Laporan', 'grafik');
+    $('#menu').innerHTML = siapa + n('beranda', 'Beranda', 'home') + n('baru', 'Baru Saja', 'jam') + `<button type="button" class="plus" data-aksi="pilih" aria-label="Catat baru">${ikon('tambah', 30)}<span>Catat baru</span></button>` + n('hutang', 'Hutang', 'nota') + n('laporan', 'Laporan', 'grafik');
   }
+  const tandaiMenu = () => $$('#menu [data-nilai]').forEach((b) => (b.dataset.nilai === V.tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
   let lapLama = null, fokusLama = null, bersih = 0;
   function tampil() {
     gambar(V.tab);
     TAB.forEach((t) => { const e = $('#hal-' + t), on = t === V.tab; e.classList.toggle('aktif', on); e.inert = !on || !!V.lap; });
-    $$('#menu [data-nilai]').forEach((b) => (b.dataset.nilai === V.tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
+    tandaiMenu();
     $('#menu').inert = !!V.lap;
     if (V.lap === lapLama) return;
     const L = $('#lembar'), Y = $('#layar'), keL = !!LEMBAR[V.lap], keY = !!V.lap && !keL;
     clearTimeout(bersih);
     if (keL) L.innerHTML = LEMBAR[V.lap]();
     if (keY) { Y.innerHTML = V.lap === 'sukses' ? layarSukses() : formulir(); Y.setAttribute('aria-label', V.lap === 'sukses' ? 'Sukses disimpan' : 'Formulir'); segarkanForm(); }
-    L.classList.toggle('buka', keL); L.inert = !keL; Y.classList.toggle('buka', keY); Y.inert = !keY; $('#tirai').classList.toggle('buka', keL);
+    L.classList.toggle('buka', keL); L.inert = !keL; Y.classList.toggle('buka', keY); Y.inert = !keY; $('#tirai').classList.toggle('buka', keL); $('#tirai').classList.toggle('form', keY);
     if (V.lap && !lapLama) fokusLama = document.activeElement && document.activeElement.dataset.cari ? null : document.activeElement;
     if (V.lap) { const f = $('h1[tabindex], .balik, button', keL ? L : Y); if (f) f.focus({ preventScroll: true }); if (keL) muatFoto(L); }
     else { if (fokusLama && fokusLama.isConnected) fokusLama.focus({ preventScroll: true }); bersih = setTimeout(() => { if (!V.lap) { L.innerHTML = ''; Y.innerHTML = ''; } }, 320); }
@@ -484,7 +486,7 @@
     sub: (b) => { P.sub = b.dataset.nilai; P.banyak = 60; P.cari.laporan = ''; hanya('laporan'); $('#hal-laporan').scrollTop = 0; },
     pilihBulan: (b) => { P.bulan = P.bulan === b.dataset.nilai ? 'semua' : b.dataset.nilai; hanya('beranda', 'laporan'); },
     rekapJual: (b) => { S = { jenis: b.dataset.jenis, nilai: b.dataset.nilai }; buka('jual'); },
-    tab: (b) => ke(b.dataset.nilai), pilih: () => { F = null; buka('pilih'); }, tutup,
+    tab: (b) => ke(b.dataset.nilai), pilih: () => { F = null; buka('pilih'); }, tutup: (b) => { if (b && b.id === 'tirai' && !LEMBAR[V.lap]) return; tutup(); },
     selesai: () => { if (P.cari.baru) { P.cari.baru = ''; kotor.add('baru'); } V = { tab: 'baru', lap: null, d: V.d }; history.replaceState(V, ''); $('#hal-baru').scrollTop = 0; tampil(); },
     dompet: (b) => { P.dompet = b.dataset.nilai; P.banyak = 60; hanya('beranda', 'laporan'); }, jenis: (b) => { P.jenis = b.dataset.nilai; hanya('beranda', 'laporan'); },
     orang: (b) => { P.orang = P.orang === b.dataset.nilai ? null : b.dataset.nilai; hanya('hutang'); }, tabHutang: (b) => { P.tabHutang = b.dataset.nilai; hanya('hutang'); },
@@ -559,7 +561,7 @@
     const belumUrl = !/^https?:\/\//.test(Data.url), n = belumUrl ? 'url' : !Data.kode || Data.keadaan === 'kode' ? 'kode' : !Data.ada ? (Data.keadaan === 'gagal' || Data.keadaan === 'luring' ? 'putus' : 'muat') : Data.atur('siap') !== '1' ? 'awal' : '';
     if (n === penutup) return;
     penutup = n;
-    const e = $('#penutup'), gbr = '<img src="img/cepol_lavender.webp" alt="" width="170" height="170">';
+    const e = $('#penutup'), gbr = '<img src="img/momi_lavender.webp" alt="" width="170" height="170">';
     e.classList.toggle('buka', !!n); $('#halaman').inert = !!n; if (n) $('#menu').inert = true; else $('#menu').inert = !!V.lap;
     const isi = {
       url: `${gbr}<h1>Belum disambungkan</h1><p>Isi alamat Web App Google Apps Script di file <b>js/config.js</b>, lalu unggah ulang ke GitHub.</p>`,
@@ -580,7 +582,7 @@
   function segar() {
     const a = document.activeElement, nm = a && a.dataset && a.dataset.ubah === 'nama';
     kotor = new Set(TAB.filter((t) => !(nm && t === 'profil')));
-    pasangTema(); tampilPenutup(); gambar(V.tab); nanti();
+    pasangTema(); gambarMenu(); tandaiMenu(); tampilPenutup(); gambar(V.tab); nanti();
   }
   function segarStatus() {
     const s = $('#status'), n = Data.tunggu, k = Data.keadaan, p = $('#status-sukses'), i = $('#info-data');
