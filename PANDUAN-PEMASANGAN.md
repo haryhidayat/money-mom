@@ -30,7 +30,7 @@ Folder `Money Mom` berisi database sekarang sudah ada di Google Drive.
 3. Isi **Execute as: Me** dan **Who has access: Anyone**.
 4. Klik **Deploy**, lalu salin **Web app URL** yang berakhiran `/exec`.
 
-Untuk mengecek, buka URL itu di browser. Hasil yang benar: `{"success":true,"message":"Money Mom aktif."}`
+Untuk mengecek, buka URL itu di browser. Hasil yang benar: `{"success":true,"message":"Money Mom aktif.","versi":2}`
 
 "Anyone" diperlukan supaya aplikasi bisa tersambung. Data tetap hanya terbuka dengan link pribadi.
 
@@ -79,7 +79,7 @@ Kirim link pribadi ke HP istri, lalu:
 
 Saat pertama dibuka, isi nama panggilan serta saldo DANA dan Tabungan sekarang.
 
-Bila nanti memasukkan catatan lama, saldo ikut berubah. Sesuaikan **saldo awal** di Profil > Dompet supaya kembali sama dengan saldo nyata.
+Bila nanti memasukkan catatan lama, saldo ikut berubah. Samakan lagi lewat **+ > Sesuaikan Saldo**.
 
 ## Langkah 7. Uji sebelum dipakai
 
@@ -89,6 +89,16 @@ Bila nanti memasukkan catatan lama, saldo ikut berubah. Sesuaikan **saldo awal**
 4. Hapus catatan percobaan lewat **Baru Saja**.
 
 ---
+
+## Memperbarui dari versi 1 ke versi 2
+
+Versi 2 menambah Sesuaikan Saldo, pilihan ikon dan warna kategori, serta edit kategori. Kerjakan Google dulu, baru GitHub.
+
+1. Di Apps Script, ganti seluruh isi `Kode.gs` dengan yang baru, lalu **Ctrl+S**.
+2. Jalankan `setupAppEnvironment` sekali lagi. Data dan link pribadi tidak berubah.
+3. **Deploy > Manage deployments > ikon pensil > Version: New version > Deploy**.
+4. Buka URL `/exec`. Harus ada tulisan `"versi":2`.
+5. Salin isi `money-mom.zip` yang baru ke folder proyek lama dan pilih **Replace**, lalu `git add .`, `git commit -m "Versi 2"`, dan `git push`.
 
 ## Mengubah aplikasi nanti
 

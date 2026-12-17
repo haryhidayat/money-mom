@@ -6,7 +6,7 @@ const Data = (() => {
   const URL_API = (window.MM_CONFIG || {}).GAS_URL || '';
   let db = { rev: null, t: kosong() }, antrean = [], hitung = null;
   let keadaan = 'diam', sibuk = false, ulangi = false, percobaan = 0, pewaktu = 0, kode = '';
-  const pendengar = { data: () => {}, status: () => {}, tolak: () => {} };
+  const pendengar = { data: () => {}, status: () => {}, tolak: () => {}, versi: () => {} };
 
   function kosong() { const o = {}; NAMA_TABEL.forEach((n) => { o[n] = {}; }); return o; }
 
@@ -93,6 +93,7 @@ const Data = (() => {
         }
         const r = await panggil('muat', { rev: db.rev });
         if (!r.success) throw r;
+        if ((r.versi || 1) < 2) pendengar.versi();
         if (!r.sama) { pakaiServer(r); await tulis({ db }); berubah = true; }
       } while (ulangi || antrean.length);
       percobaan = 0; setKeadaan('ok');

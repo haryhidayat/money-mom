@@ -54,6 +54,12 @@ h1:focus { outline: none; }
 .dompet { padding: 8px; } .geser { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
 .tab { flex: 1 0 auto; min-height: 44px; border-radius: 17px; padding: 0 16px; font-size: 15px; font-weight: 800; } .tab[aria-pressed=true] { background: var(--aksi); color: #fff; box-shadow: var(--timbul); }
 .saldo { padding: 8px 10px 2px; align-items: baseline; } .saldo b { font-size: 18px; }
+/* Sesuaikan saldo dan kategori */
+.sesuai { min-height: 44px; margin: -6px -4px -6px 0; border-radius: 14px; padding: 0 12px; background: var(--latar); color: var(--aksi); font-size: 13px; font-weight: 800; } .dompet .saldo { align-items: center; } .saldo > span { flex: 1; }
+.mau.lebar { grid-column: 1 / -1; flex-direction: row; align-items: center; } .selisih.netral { background: #fff; }
+.atur-kat { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; margin-bottom: 10px; } .atur-kat button { display: flex; align-items: center; gap: 7px; min-height: 54px; border-radius: 18px; background: var(--latar); padding: 7px 8px; line-height: 1.15; overflow-wrap: anywhere; text-align: left; font-weight: 800; } .atur-kat button > svg { color: var(--aksi); } .atur-kat .mati .ubin { opacity: .45; } .ubin.tambah { background: var(--latar); color: var(--aksi); }
+.pilih-ikon { display: grid; grid-template-columns: repeat(6, minmax(0,1fr)); gap: 6px; } .pilih-ikon button { height: 46px; border-radius: 14px; background: var(--latar); display: flex; align-items: center; justify-content: center; color: var(--redup); } .pilih-ikon [aria-pressed=true] { background: var(--ini); color: #fff; box-shadow: var(--timbul); }
+.pilih-warna { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 2px; } .pilih-warna button { height: 46px; display: flex; align-items: center; justify-content: center; } .pilih-warna i { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: transparent; box-shadow: var(--timbul); } .pilih-warna svg { stroke-width: 3.5; } .pilih-warna [aria-pressed=true] i { color: #fff; outline: 3px solid var(--teks); outline-offset: 2px; }
 .statistik { padding-bottom: 10px; }
 .seg { display: flex; gap: 4px; border-radius: 17px; background: var(--pastel); padding: 4px; }
 .seg button { flex: 1; min-height: 44px; border-radius: 14px; padding: 0 13px; font-weight: 800; color: #4F4769; white-space: nowrap; } .seg button[aria-pressed=true] { background: #fff; color: var(--aksi); box-shadow: 0 2px 5px rgba(58,49,83,.12); }
