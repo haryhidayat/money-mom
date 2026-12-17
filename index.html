@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Money Mom</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Catatan keuangan keluarga">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#F3EFFC">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Money Mom">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="img/ikon-192.png">
+<link rel="apple-touch-icon" href="img/ikon-180.png">
+<link rel="preload" href="font/nunito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <main id="halaman">
+    <section class="hal" id="hal-beranda" aria-label="Beranda"></section>
+    <section class="hal" id="hal-baru" aria-label="Baru Saja"></section>
+    <section class="hal" id="hal-hutang" aria-label="Hutang"></section>
+    <section class="hal" id="hal-laporan" aria-label="Laporan"></section>
+    <section class="hal" id="hal-profil" aria-label="Profil"></section>
+  </main>
+  <nav id="menu" aria-label="Menu utama"></nav>
+  <button type="button" id="tirai" data-aksi="tutup" aria-label="Tutup" tabindex="-1"></button>
+  <div id="lembar" role="dialog" aria-modal="true" aria-label="Pilihan"></div>
+  <div id="layar" role="dialog" aria-modal="true" aria-label="Formulir"></div>
+  <div id="penutup"></div>
+  <button type="button" id="status" data-aksi="sinkron" hidden></button>
+  <div id="pesan" role="status" aria-live="polite"></div>
+</div>
+<script src="js/config.js"></script>
+<script src="js/data.js"></script>
+<script src="js/pdf.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
