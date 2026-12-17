@@ -1,6 +1,6 @@
 /* Menyimpan tampilan di HP supaya aplikasi langsung terbuka, juga tanpa internet.
    Setiap dibuka, versi baru diambil di belakang layar dan dipakai pada pembukaan berikutnya. */
-const SIMPANAN = 'money-mom-2';
+const SIMPANAN = 'money-mom-3';
 const FILE = ['./', 'css/style.css', 'js/config.js', 'js/data.js', 'js/pdf.js', 'js/app.js', 'font/nunito.woff2', 'manifest.webmanifest', 'img/ikon-192.png',
   'img/cepol_lavender.webp', 'img/cepol_pink.webp', 'img/cepol_mint.webp', 'img/hijab_lavender.webp', 'img/hijab_pink.webp', 'img/hijab_mint.webp'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(SIMPANAN).then((c) => c.addAll(FILE.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));

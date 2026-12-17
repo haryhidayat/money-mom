@@ -69,6 +69,9 @@ h1:focus { outline: none; }
 .baris-kat { display: flex; align-items: center; gap: 10px; min-height: 31px; font-size: 15px; } .baris-kat i { width: 14px; height: 14px; border-radius: 5px; } .baris-kat span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; } .baris-kat small { width: 36px; text-align: right; }
 
 .grup { display: flex; flex-direction: column; gap: 6px; } .grup h2 { font-size: 13px; font-weight: 800; color: var(--redup); padding-left: 4px; }
+.isi-daftar { display: flex; flex-direction: column; gap: 12px; }
+.cari { position: relative; } .cari > svg { position: absolute; left: 15px; top: 14px; color: var(--redup); pointer-events: none; } .cari input:not([type=file]) { margin: 0; border: 0; border-radius: 18px; padding: 0 48px 0 44px; box-shadow: var(--bayang); } .cari button { position: absolute; right: 2px; top: 2px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: var(--redup); } .cari button[hidden] { display: none; }
+.hasil { display: flex; flex-wrap: wrap; gap: 2px 14px; padding: 0 4px; font-size: 13px; color: var(--redup); } .hasil b { color: var(--teks); }
 .daftar { padding: 4px 14px; }
 .baris { width: 100%; min-height: 60px; display: flex; gap: 12px; align-items: center; padding: 9px 0; text-align: left; content-visibility: auto; contain-intrinsic-size: auto 60px; } .baris .isi > b { font-size: 15px; font-weight: 800; }
 .kanan { text-align: right; flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end; }
