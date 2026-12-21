@@ -1,6 +1,6 @@
 /* Menyimpan tampilan di HP supaya aplikasi langsung terbuka, juga tanpa internet.
    Setiap dibuka, versi baru diambil di belakang layar dan dipakai pada pembukaan berikutnya. */
-const SIMPANAN = 'money-mom-7';
+const SIMPANAN = 'money-mom-8';
 const FILE = ['./', 'css/style.css', 'js/config.js', 'js/data.js', 'js/pdf.js', 'js/app.js', 'font/nunito.woff2', 'manifest.webmanifest', 'img/momi-ikon-192.png',
   'img/momi_lavender.webp', 'img/momi_pink.webp', 'img/momi_mint.webp', 'img/hijab_lavender.webp', 'img/hijab_pink.webp', 'img/hijab_mint.webp',
   'img/hias-tanaman.webp', 'img/hias-not1.webp', 'img/hias-not2.webp', 'img/hias-bintang.webp', 'img/hias-mahkota.webp'];
