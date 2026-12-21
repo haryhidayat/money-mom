@@ -230,8 +230,10 @@
   const ingat = (k, v) => { try { if (v) localStorage.setItem(k, v); return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
   const dompetTunai = () => Data.dompet().find((d) => /^(tunai|cash)$/i.test(d.nama.trim()));
   const pakaiDompet = (id) => (Data.dompet().some((d) => d.id === id) ? id : '');
-  const terimaAwal = () => pakaiDompet(ingat('mm_terima')) || (dompetTunai() || {}).id || dompetAktif();
-  const modalAwal = () => pakaiDompet(ingat('mm_modal')) || pakaiDompet('dana') || dompetAktif();
+  // Penjualan: modal selalu dari DANA, uang dari pelanggan selalu ke Tunai. Tetap bisa diganti per transaksi.
+  const dompetNama = (re) => Data.dompet().find((d) => re.test(d.nama.trim()));
+  const terimaAwal = () => (dompetTunai() || {}).id || dompetAktif();
+  const modalAwal = () => pakaiDompet('dana') || (dompetNama(/^dana$/i) || {}).id || dompetAktif();
   const tombolTunai = (k) => (dompetTunai() ? '' : `<button type="button" class="label baru tunai" data-aksi="buatTunai" data-kunci="${k}">+ Buat dompet Tunai</button>`);
   const lagi = (n) => (n > P.banyak ? `<button type="button" class="kecil-aksi" data-aksi="lagi">Tampilkan lebih banyak</button>` : '');
   function infoData() {
@@ -414,7 +416,6 @@
       isi.PenjualanPulsa = [{ id, tanggal: f.tanggal, pelanggan: p, modal: f.modal, harga_jual: f.jual, cara_bayar: f.cara, produk: f.produk }];
       isi.Transaksi = [tx(id, { tanggal: f.tanggal, jenis: 'KELUAR', sumber: 'PULSA', dompet_id: f.dompet, kategori_id: 'k_jual', nominal: f.modal, catatan: np + ' ' + p })];
       if (!ht && !pakaiDompet(f.tujuan)) return galat('Pilih dompet tujuan uang dari pelanggan.');
-      ingat('mm_modal', f.dompet); if (!ht) ingat('mm_terima', f.tujuan);
       if (!ht) isi.Transaksi.push(tx(id + 'm', { ref_id: id, tanggal: f.tanggal, jenis: 'MASUK', sumber: 'PULSA', dompet_id: f.tujuan, kategori_id: 'm_jual', nominal: f.jual, catatan: p + ' bayar ' + np }));
       else if (Data.tabel('Transaksi')[id + 'm']) isi.Transaksi.push({ id: id + 'm', dihapus: new Date().toISOString() });
       if (ht) isi.Hutang = [{ id, tanggal: f.tanggal, tipe: 'PELANGGAN', nama: p, catatan: np, total: f.jual }];
@@ -425,7 +426,7 @@
       if (satu && !f.nominal) return galat('Nominal belum diisi.', inp('nominal'));
       if (satu && f.nominal > sisa) return galat(`Melebihi sisa hutang ${rp(sisa)}.`, inp('nominal'));
       isi.Pembayaran = []; isi.Transaksi = [];
-      ingat(hs.some((h) => h.tipe === 'PELANGGAN') ? 'mm_terima' : 'mm_terima_kel', f.dompet);
+      if (!hs.some((h) => h.tipe === 'PELANGGAN')) ingat('mm_terima_kel', f.dompet);
       hs.forEach((h) => {
         const n = satu ? f.nominal : sisaUntuk(h.id), id = f.edit || Data.buatId('b'), k = h.tipe === 'PELANGGAN' ? (Data.tabel('Kategori').m_jual || Data.kategori('MASUK', true).find((x) => x.nama === 'Pulsa') || {}).id || '' : '';
         isi.Pembayaran.push({ id, hutang_id: h.id, tanggal: f.tanggal, dompet_id: f.dompet, nominal: n, foto_id: f.fotoId });
@@ -649,7 +650,14 @@
     if (Data.tabel('Kategori').m_pulsa && !tx.some((x) => x.kategori_id === 'm_pulsa' && !otomatis(x))) isi.Kategori.push({ id: 'm_pulsa', dihapus: w });
     try { await kirim(isi); } catch (e) { pesan(e.message); } finally { menanam = false; }
   }
-  Data.pendengar.versi = (v) => { if (v >= 3) tanam(); else if (!segarStatus.v) { segarStatus.v = 1; pesan('Kode.gs di Google belum versi 3. Terbitkan ulang dulu.'); } };
+  /* Dompet Tunai dibuat sekali untuk menampung uang cash dari pelanggan */
+  let buatTunaiJalan = false;
+  async function pastikanTunai() {
+    if (buatTunaiJalan || !Data.ada || Data.tabel('Dompet').tunai || Data.dompet(true).some((d) => /^(tunai|cash)$/i.test(d.nama.trim()))) return;
+    buatTunaiJalan = true;
+    try { await kirim({ Dompet: [{ id: 'tunai', nama: 'Tunai', saldo_awal: 0, urutan: 1 + Math.max(0, ...Object.values(Data.tabel('Dompet')).map((x) => x.urutan)), aktif: true }] }); } catch (e) { /* dicoba lagi saat data berikutnya masuk */ } finally { buatTunaiJalan = false; }
+  }
+  Data.pendengar.versi = (v) => { pastikanTunai(); if (v >= 3) tanam(); else if (!segarStatus.v) { segarStatus.v = 1; pesan('Kode.gs di Google belum versi 3. Terbitkan ulang dulu.'); } };
   Data.pendengar.tolak = (m) => pesan('Satu catatan ditolak: ' + m);
 
   (async () => {
