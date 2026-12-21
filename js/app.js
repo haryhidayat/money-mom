@@ -38,7 +38,7 @@
 
   /* ---------- Keadaan layar ---------- */
   let V = { tab: 'beranda', lap: null, d: 0 };
-  const P = { dompet: '', jenis: 'KELUAR', bulan: hariIni().slice(0, 7), tabHutang: 'belum', orang: null, centang: new Set(), banyak: 60, sub: 'uang', cari: { baru: '', laporan: '' } };
+  const P = { dompet: '', jenis: 'KELUAR', bulan: hariIni().slice(0, 7), tabHutang: 'belum', orang: null, centang: new Set(), grupBuka: new Set(), banyak: 60, sub: 'uang', cari: { baru: '', laporan: '' } };
   let F = null, R = null, K = null, S = null, sukses = null, kotor = new Set(TAB), bekerja = false, fotoProfil = '', fotoProfilId = '';
   const namaKat = (id) => (Data.tabel('Kategori')[id] || {}).nama || '';
   const namaDompet = (id) => (Data.tabel('Dompet')[id] || {}).nama || '';
@@ -151,12 +151,12 @@
     hutang() {
       const semua = Object.values(Data.tabel('Hutang')).sort((a, b) => (a.tanggal < b.tanggal ? 1 : a.tanggal > b.tanggal ? -1 : 0)), belum = semua.filter((h) => Data.sisa(h.id) > 0);
       P.centang.forEach((id) => { if (!belum.some((h) => h.id === id)) P.centang.delete(id); });
-      const pilih = belum.filter((h) => P.centang.has(h.id)), tampil = P.orang ? belum.filter((h) => h.tipe === P.orang) : belum;
+      const pilih = belum.filter((h) => P.centang.has(h.id)), tampil = susunHutang(P.orang ? belum.filter((h) => h.tipe === P.orang) : belum);
       const kel = Object.keys(ORANG).map((k) => { const xs = belum.filter((h) => h.tipe === k); return `<button type="button" class="orang" data-aksi="orang" data-nilai="${k}" aria-pressed="${P.orang === k}" style="background:${ORANG[k][1]}"><span>${ORANG[k][0]}</span><b>${rp(jumlah(xs, (h) => Data.sisa(h.id)))}</b><small>${xs.length ? xs.length + ' catatan' : 'Lunas'}</small></button>`; }).join('');
       let isi;
       if (P.tabHutang === 'belum') {
         isi = (pilih.length ? `<div class="kartu pilihan"><span class="isi"><small>${pilih.length} hutang dipilih</small><b>${rp(jumlah(pilih, (h) => Data.sisa(h.id)))}</b></span><button type="button" class="aksi" data-aksi="bayarBanyak">Bayar sekaligus</button></div>` : '') +
-          (tampil.map((h) => { const s = Data.sisa(h.id), d = h.total - s; return `<div class="kartu hutang"><div class="atas"><button type="button" class="centang" data-aksi="centang" data-nilai="${h.id}" aria-pressed="${P.centang.has(h.id)}" aria-label="Pilih hutang ${esc(h.nama)} ${rp(s)}"><i>${ikon('cek', 16)}</i></button>${huruf(h.nama, ORANG[h.tipe][1])}<span class="isi"><b class="satu">${esc(h.nama)}</b><small class="satu">${esc(h.catatan)}, ${tgl(h.tanggal)}</small></span><button type="button" class="aksi" data-aksi="bayar" data-nilai="${h.id}">Bayar</button></div><div class="ukur"><i style="transform:scaleX(${d / h.total})"></i></div><div class="antara kecil"><span class="redup">Dibayar ${rp(d)} dari ${rp(h.total)}</span><b>Sisa ${rp(s)}</b></div></div>`; }).join('') ||
+          (tampil.map((h) => { if (h.grup) return kartuGrup(h); const s = Data.sisa(h.id), d = h.total - s; return `<div class="kartu hutang"><div class="atas"><button type="button" class="centang" data-aksi="centang" data-nilai="${h.id}" aria-pressed="${P.centang.has(h.id)}" aria-label="Pilih hutang ${esc(h.nama)} ${rp(s)}"><i>${ikon('cek', 16)}</i></button>${huruf(h.nama, ORANG[h.tipe][1])}<span class="isi"><b class="satu">${esc(h.nama)}</b><small class="satu">${esc(h.catatan)}, ${tgl(h.tanggal)}</small></span><button type="button" class="aksi" data-aksi="bayar" data-nilai="${h.id}">Bayar</button></div><div class="ukur"><i style="transform:scaleX(${d / h.total})"></i></div><div class="antara kecil"><span class="redup">Dibayar ${rp(d)} dari ${rp(h.total)}</span><b>Sisa ${rp(s)}</b></div></div>`; }).join('') ||
           `<div class="kartu kosong">${semua.length ? (P.orang ? `Hutang ${ORANG[P.orang][0]} sudah lunas.` : 'Semua hutang sudah lunas.') : 'Belum ada hutang yang dicatat.'}</div>`);
       } else {
         const rw = Object.values(Data.tabel('Pembayaran')).map((b) => ({ b, h: Data.tabel('Hutang')[b.hutang_id] })).filter((x) => x.h && (!P.orang || x.h.tipe === P.orang)).sort((a, c) => (a.b.tanggal < c.b.tanggal ? 1 : a.b.tanggal > c.b.tanggal ? -1 : a.b.id < c.b.id ? 1 : -1));
@@ -207,6 +207,32 @@
       <div class="kartu blok bulanan"><h2>Keuntungan per bulan</h2><div class="batang">${bln.map((b, i) => `<button type="button" data-aksi="pilihBulan" data-nilai="${b}" aria-pressed="${P.bulan === b}" aria-label="${namaBulan(b)}, untung ${rp(u[i])}"><b class="${u[i] < 0 ? 'lebih' : ''}">${pendek(u[i])}</b><span><i style="transform:scaleY(${Math.max(0, u[i]) / maks})"></i></span><small>${BLN[+b.slice(5) - 1]}</small></button>`).join('')}</div></div>
       ${ps.length ? `<div class="bagian"><h2 class="subjudul">Per kategori penjualan</h2><div class="kartu daftar">${isi(perProduk(ps), 'produk')}</div></div><div class="bagian"><h2 class="subjudul">Per pelanggan</h2><div class="kartu daftar">${isi(o.slice(0, P.banyak), 'orang')}</div>${lagi(o.length)}</div>` : `<div class="kartu kosong">Belum ada penjualan${P.bulan === 'semua' ? '' : ' di ' + namaBulan(P.bulan)}.</div>`}`;
   }
+  /* Hutang pelanggan digabung per nama; Momi dan ii tetap satu kartu per hutang */
+  const kunciNama = (n) => n.trim().replace(/\s+/g, ' ').toLowerCase(), kunciH = (h) => h.tipe + '|' + kunciNama(h.nama);
+  function susunHutang(hs) {
+    const g = new Map(), hasil = [];
+    hs.forEach((h) => {
+      if (h.tipe !== 'PELANGGAN') return hasil.push(h);
+      const k = kunciH(h);
+      if (!g.has(k)) { const x = { grup: true, k, tipe: h.tipe, nama: h.nama, tanggal: h.tanggal, isi: [] }; g.set(k, x); hasil.push(x); }
+      g.get(k).isi.push(h);
+    });
+    return hasil;
+  }
+  const hutangOrang = (k) => Object.values(Data.tabel('Hutang')).filter((h) => kunciH(h) === k && Data.sisa(h.id) > 0);
+  function kartuGrup(x) {
+    const ids = x.isi.map((h) => h.id), total = jumlah(x.isi, (h) => h.total), sisa = jumlah(x.isi, (h) => Data.sisa(h.id)), n = x.isi.length, bukaIni = P.grupBuka.has(x.k), semua = ids.every((i) => P.centang.has(i));
+    return `<div class="kartu hutang"><div class="atas"><button type="button" class="centang" data-aksi="centangGrup" data-nilai="${esc(x.k)}" aria-pressed="${semua}" aria-label="Pilih semua hutang ${esc(x.nama)} ${rp(sisa)}"><i>${ikon('cek', 16)}</i></button>${huruf(x.nama, ORANG[x.tipe][1])}<span class="isi"><b class="satu">${x.tipe === 'PELANGGAN' ? esc(x.nama) : 'Hutang ' + esc(x.nama)}</b><small class="satu">${n > 1 ? n + ' hutang, terakhir ' + tgl(x.tanggal) : esc(x.isi[0].catatan) + ', ' + tgl(x.tanggal)}</small></span>${n > 1 ? `<button type="button" class="aksi" data-aksi="bayarOrang" data-nilai="${esc(x.k)}">Bayar semua</button>` : `<button type="button" class="aksi" data-aksi="bayar" data-nilai="${ids[0]}">Bayar</button>`}</div>
+      <div class="ukur"><i style="transform:scaleX(${(total - sisa) / total})"></i></div><div class="antara kecil"><span class="redup">Dibayar ${rp(total - sisa)} dari ${rp(total)}</span><b>Sisa ${rp(sisa)}</b></div>
+      ${n > 1 ? `<button type="button" class="lihat-h" data-aksi="bukaGrup" data-nilai="${esc(x.k)}" aria-expanded="${bukaIni}">${bukaIni ? 'Sembunyikan rincian' : `Lihat ${n} hutang`}${ikon('kembali', 16)}</button>${bukaIni ? `<div class="sub-h">${x.isi.map((h) => `<div class="antara"><span class="isi"><b class="satu">${esc(h.catatan)}, ${tgl(h.tanggal)}</b><small>${h.total - Data.sisa(h.id) ? `Sisa ${rp(Data.sisa(h.id))} dari ${rp(h.total)}` : rp(h.total)}</small></span><button type="button" class="kecil-aksi" data-aksi="bayar" data-nilai="${h.id}">Bayar</button></div>`).join('')}</div>` : ''}` : ''}</div>`;
+  }
+  /* Dompet tujuan uang dari pelanggan: diingat, bawaannya Tunai */
+  const ingat = (k, v) => { try { if (v) localStorage.setItem(k, v); return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
+  const dompetTunai = () => Data.dompet().find((d) => /^(tunai|cash)$/i.test(d.nama.trim()));
+  const pakaiDompet = (id) => (Data.dompet().some((d) => d.id === id) ? id : '');
+  const terimaAwal = () => pakaiDompet(ingat('mm_terima')) || (dompetTunai() || {}).id || dompetAktif();
+  const modalAwal = () => pakaiDompet(ingat('mm_modal')) || pakaiDompet('dana') || dompetAktif();
+  const tombolTunai = (k) => (dompetTunai() ? '' : `<button type="button" class="label baru tunai" data-aksi="buatTunai" data-kunci="${k}">+ Buat dompet Tunai</button>`);
   const lagi = (n) => (n > P.banyak ? `<button type="button" class="kecil-aksi" data-aksi="lagi">Tampilkan lebih banyak</button>` : '');
   function infoData() {
     const n = Data.tunggu;
@@ -265,14 +291,14 @@
       isi = grup('Kategori penjualan', 'produk', Data.kategori('PENJUALAN', true).filter((k) => k.aktif || k.id === F.produk).map((k) => [k.id, k.nama]), 'kats') + `<label class="kolom"><span>Pelanggan</span><input type="text" data-kunci="pelanggan" maxlength="40" placeholder="Nama pelanggan" value="${esc(F.pelanggan)}" list="pelanggan" autocomplete="off"></label><datalist id="pelanggan">${nm.map((n) => `<option value="${esc(n)}">`).join('')}</datalist>
         ${nm.length ? `<div class="cips saran">${nm.slice(0, 4).map((n) => `<button type="button" class="label" data-aksi="saran" data-nilai="${esc(n)}">${esc(n)}</button>`).join('')}</div>` : ''}
         <div class="dua">${[['modal', 'Modal'], ['jual', 'Harga jual']].map((k) => `<label class="kolom"><span>${k[1]}</span><input type="text" class="tebal" inputmode="numeric" data-uang data-kunci="${k[0]}" placeholder="0" value="${F[k[0]] ? titik(F[k[0]]) : ''}" autocomplete="off"></label>`).join('')}</div><div class="untung"></div>` +
-        grup('Cara bayar', 'cara', [['TUNAI', 'Bayar sekarang'], ['HUTANG', 'Hutang']]) + grup('Dompet', 'dompet', ds);
+        grup('Modal dari', 'dompet', ds) + grup('Cara bayar', 'cara', [['TUNAI', 'Bayar sekarang'], ['HUTANG', 'Hutang']]) + `<div id="grup-terima"${F.cara === 'TUNAI' ? '' : ' hidden'}>${grup('Uang dari pelanggan masuk ke', 'tujuan', ds)}${tombolTunai('tujuan')}</div>`;
     } else if (l === 'pindah') {
       isi = nominal + grup('Dari', 'dompet', ds) + `<div class="antara"><span class="redup" id="saldo-asal"></span><button type="button" class="kecil-aksi ikon-teks" data-aksi="tukar">${ikon('tukar', 20)}Tukar</button></div>` + grup('Ke', 'tujuan', ds);
     } else if (l === 'sesuai') {
       isi = grup('Dompet', 'dompet', ds) + `<div class="info-bayar"><div class="antara"><span>Saldo di aplikasi</span><b id="saldo-app"></b></div></div><label class="nominal">Uang sebenarnya sekarang<span>Rp<input type="text" inputmode="numeric" data-uang data-nol data-kunci="saldo" placeholder="0" value="" autocomplete="off"></span></label><div class="untung selisih"></div><p class="redup">Hanya saldo yang berubah. Tidak dihitung sebagai pemasukan atau pengeluaran, dan tidak masuk laporan.</p>`;
     } else {
       const total = jumlah(hs, (h) => sisaUntuk(h.id));
-      isi = `<div class="info-bayar">${hs.length === 1 ? `<b class="nama">${esc(hs[0].nama)}</b><span>${esc(hs[0].catatan)}, ${tgl(hs[0].tanggal)}</span><div class="antara"><span>Total ${rp(hs[0].total)}</span><b>Sisa ${rp(total)}</b></div>` : `${hs.map((h) => `<div class="antara"><span>${esc(h.nama)}, ${esc(h.catatan)}</span><b>${rp(sisaUntuk(h.id))}</b></div>`).join('')}<div class="antara jumlah"><b>Total</b><b>${rp(total)}</b></div><small>Semua dibayar sampai lunas.</small>`}</div>` + (hs.length === 1 ? nominal : '') + grup('Masuk ke dompet', 'dompet', ds);
+      isi = `<div class="info-bayar">${hs.length === 1 ? `<b class="nama">${esc(hs[0].nama)}</b><span>${esc(hs[0].catatan)}, ${tgl(hs[0].tanggal)}</span><div class="antara"><span>Total ${rp(hs[0].total)}</span><b>Sisa ${rp(total)}</b></div>` : `${hs.map((h) => `<div class="antara"><span>${esc(h.nama)}, ${esc(h.catatan)}</span><b>${rp(sisaUntuk(h.id))}</b></div>`).join('')}<div class="antara jumlah"><b>Total</b><b>${rp(total)}</b></div><small>Semua dibayar sampai lunas.</small>`}</div>` + (hs.length === 1 ? nominal : '') + grup('Uang bayarnya masuk ke dompet', 'dompet', ds) + tombolTunai('dompet');
     }
     if (l !== 'sesuai') isi += `<label class="kolom"><span>Tanggal</span><input type="date" data-kunci="tanggal" value="${F.tanggal}" max="2099-12-31"></label>`;
     if (l === 'catat' || l === 'pindah' || l === 'sesuai') isi += `<label class="kolom"><span>Catatan <small>boleh kosong</small></span><input type="text" data-kunci="catatan" maxlength="80" placeholder="Misalnya: ${l === 'sesuai' ? 'lupa mencatat jajan' : l === 'pindah' ? 'uang simpanan' : F.jenis === 'MASUK' ? 'uang bulanan' : 'sayur dan telur'}" value="${esc(F.catatan)}" autocomplete="off"></label>`;
@@ -281,6 +307,7 @@
   }
   const sisaUntuk = (id) => Data.sisa(id) + (F && F.edit && V.lap === 'bayar' ? F.lama : 0);
   function segarkanForm() {
+    const gt = $('#grup-terima'); if (gt) gt.hidden = F.cara !== 'TUNAI';
     if (V.lap === 'sesuai') {
       const n = Data.h().saldo[F.dompet] || 0, s = F.saldo === '' ? null : F.saldo - n, e = $('#layar .selisih');
       $('#saldo-app').textContent = rp(n); e.classList.toggle('rugi', s < 0); e.classList.toggle('netral', !s);
@@ -386,16 +413,19 @@
       const np = namaKat(f.produk);
       isi.PenjualanPulsa = [{ id, tanggal: f.tanggal, pelanggan: p, modal: f.modal, harga_jual: f.jual, cara_bayar: f.cara, produk: f.produk }];
       isi.Transaksi = [tx(id, { tanggal: f.tanggal, jenis: 'KELUAR', sumber: 'PULSA', dompet_id: f.dompet, kategori_id: 'k_jual', nominal: f.modal, catatan: np + ' ' + p })];
-      if (!ht) isi.Transaksi.push(tx(id + 'm', { ref_id: id, tanggal: f.tanggal, jenis: 'MASUK', sumber: 'PULSA', dompet_id: f.dompet, kategori_id: 'm_jual', nominal: f.jual, catatan: p + ' bayar ' + np }));
+      if (!ht && !pakaiDompet(f.tujuan)) return galat('Pilih dompet tujuan uang dari pelanggan.');
+      ingat('mm_modal', f.dompet); if (!ht) ingat('mm_terima', f.tujuan);
+      if (!ht) isi.Transaksi.push(tx(id + 'm', { ref_id: id, tanggal: f.tanggal, jenis: 'MASUK', sumber: 'PULSA', dompet_id: f.tujuan, kategori_id: 'm_jual', nominal: f.jual, catatan: p + ' bayar ' + np }));
       else if (Data.tabel('Transaksi')[id + 'm']) isi.Transaksi.push({ id: id + 'm', dihapus: new Date().toISOString() });
       if (ht) isi.Hutang = [{ id, tanggal: f.tanggal, tipe: 'PELANGGAN', nama: p, catatan: np, total: f.jual }];
       else if (Data.tabel('Hutang')[id]) isi.Hutang = [{ id, dihapus: new Date().toISOString() }];
-      hasil = { judul: np + ' ' + p, nominal: f.jual, info: ht ? 'Dicatat sebagai hutang' : 'Dibayar ke ' + namaDompet(f.dompet) };
+      hasil = { judul: np + ' ' + p, nominal: f.jual, info: ht ? `Modal dari ${namaDompet(f.dompet)}, dicatat sebagai hutang` : `Modal dari ${namaDompet(f.dompet)}, uang masuk ke ${namaDompet(f.tujuan)}` };
     } else if (l === 'bayar') {
       const hs = f.hutang.map((id) => Data.tabel('Hutang')[id]).filter(Boolean), satu = hs.length === 1, sisa = jumlah(hs, (h) => sisaUntuk(h.id));
       if (satu && !f.nominal) return galat('Nominal belum diisi.', inp('nominal'));
       if (satu && f.nominal > sisa) return galat(`Melebihi sisa hutang ${rp(sisa)}.`, inp('nominal'));
       isi.Pembayaran = []; isi.Transaksi = [];
+      ingat(hs.some((h) => h.tipe === 'PELANGGAN') ? 'mm_terima' : 'mm_terima_kel', f.dompet);
       hs.forEach((h) => {
         const n = satu ? f.nominal : sisaUntuk(h.id), id = f.edit || Data.buatId('b'), k = h.tipe === 'PELANGGAN' ? (Data.tabel('Kategori').m_jual || Data.kategori('MASUK', true).find((x) => x.nama === 'Pulsa') || {}).id || '' : '';
         isi.Pembayaran.push({ id, hutang_id: h.id, tanggal: f.tanggal, dompet_id: f.dompet, nominal: n, foto_id: f.fotoId });
@@ -483,6 +513,7 @@
   }
 
   /* ---------- Semua ketukan lewat satu pintu ---------- */
+  function bukaBayar(ids) { const tp = ids.some((i) => (Data.tabel('Hutang')[i] || {}).tipe === 'PELANGGAN'); F = formBaru({ hutang: ids, nominal: ids.length === 1 ? Data.sisa(ids[0]) : 0, dompet: tp ? terimaAwal() : pakaiDompet(ingat('mm_terima_kel')) || dompetAktif() }); buka('bayar'); }
   const formBaru = (o) => Object.assign({ edit: '', jenis: 'KELUAR', nominal: 0, kat: '', dompet: dompetAktif(), tujuan: '', tanda: '', tanggal: hariIni(), catatan: '', fotoId: '', foto: null, produk: '', pelanggan: '', modal: 0, jual: 0, cara: 'HUTANG', hutang: [], lama: 0, saldo: '' }, o);
   const ubahPilihan = (b) => $$('[data-aksi="' + b.dataset.aksi + '"]' + (b.dataset.kunci ? `[data-kunci="${b.dataset.kunci}"]` : ''), b.parentElement).forEach((x) => x.setAttribute('aria-pressed', x === b));
   function hanya(...t) { t.forEach((x) => kotor.add(x)); gambar(V.tab); nanti(); }
@@ -498,12 +529,19 @@
     orang: (b) => { P.orang = P.orang === b.dataset.nilai ? null : b.dataset.nilai; hanya('hutang'); }, tabHutang: (b) => { P.tabHutang = b.dataset.nilai; hanya('hutang'); },
     centang: (b) => { const i = b.dataset.nilai; P.centang[P.centang.has(i) ? 'delete' : 'add'](i); hanya('hutang'); }, lagi: () => { P.banyak += 100; hanya('hutang', 'laporan', 'baru'); },
     hapusCari: (b) => { const t = b.dataset.nilai, i = $(`[data-cari="${t}"]`); P.cari[t] = i.value = ''; P.banyak = 60; i.focus(); gambarDaftar(t); },
-    buka: (b) => { const l = b.dataset.nilai; F = formBaru(l === 'catat' ? { jenis: b.dataset.jenis } : l === 'pindah' ? { tujuan: (Data.dompet().find((d) => d.id !== dompetAktif()) || {}).id || '' } : {}); buka(l); },
-    bayar: (b) => { F = formBaru({ hutang: [b.dataset.nilai], nominal: Data.sisa(b.dataset.nilai) }); buka('bayar'); }, bayarBanyak: () => { const h = [...P.centang]; F = formBaru({ hutang: h, nominal: h.length === 1 ? Data.sisa(h[0]) : 0 }); buka('bayar'); },
+    buka: (b) => { const l = b.dataset.nilai; F = formBaru(l === 'catat' ? { jenis: b.dataset.jenis } : l === 'pulsa' ? { dompet: modalAwal(), tujuan: terimaAwal() } : l === 'pindah' ? { tujuan: (Data.dompet().find((d) => d.id !== dompetAktif()) || {}).id || '' } : {}); buka(l); },
+    bayar: (b) => bukaBayar([b.dataset.nilai]), bayarBanyak: () => bukaBayar([...P.centang]), bayarOrang: (b) => bukaBayar(hutangOrang(b.dataset.nilai).map((h) => h.id)),
+    centangGrup: (b) => { const ids = hutangOrang(b.dataset.nilai).map((h) => h.id), semua = ids.every((i) => P.centang.has(i)); ids.forEach((i) => P.centang[semua ? 'delete' : 'add'](i)); hanya('hutang'); },
+    bukaGrup: (b) => { const k = b.dataset.nilai; P.grupBuka[P.grupBuka.has(k) ? 'delete' : 'add'](k); hanya('hutang'); },
+    async buatTunai(b) {
+      const id = Data.buatId('d'), k = b.dataset.kunci;
+      try { await kirim({ Dompet: [{ id, nama: 'Tunai', saldo_awal: 0, urutan: 1 + Math.max(0, ...Object.values(Data.tabel('Dompet')).map((x) => x.urutan)), aktif: true }] }); } catch (e) { return galat(e.message); }
+      F[k] = id; buka(V.lap); pesan('Dompet Tunai dibuat. Isi saldo awalnya di Profil > Dompet.');
+    },
     rinci: (b) => { R = { id: b.dataset.nilai, yakin: false }; buka('rinci'); }, mintaHapus: () => { R.yakin = true; buka('rinci'); }, batalHapus: () => { R.yakin = false; buka('rinci'); }, hapus,
     ubah() {
       const x = Data.tabel('Transaksi')[R.id], r = x.ref_id, dasar = { edit: r, tanggal: x.tanggal, dompet: x.dompet_id, nominal: x.nominal, fotoId: x.foto_id };
-      if (x.sumber === 'PULSA') { const p = Data.tabel('PenjualanPulsa')[r]; F = formBaru(Object.assign(dasar, { produk: produk(p), pelanggan: p.pelanggan, modal: p.modal, jual: p.harga_jual, cara: p.cara_bayar })); return buka('pulsa'); }
+      if (x.sumber === 'PULSA') { const p = Data.tabel('PenjualanPulsa')[r], a = Data.tabel('Transaksi')[r], m = Data.tabel('Transaksi')[r + 'm']; F = formBaru(Object.assign(dasar, { dompet: a.dompet_id, tujuan: m ? m.dompet_id : terimaAwal(), produk: produk(p), pelanggan: p.pelanggan, modal: p.modal, jual: p.harga_jual, cara: p.cara_bayar })); return buka('pulsa'); }
       if (x.sumber === 'BAYAR_HUTANG') { const p = Data.tabel('Pembayaran')[r]; F = formBaru(Object.assign(dasar, { hutang: [p.hutang_id], lama: p.nominal })); return buka('bayar'); }
       if (x.sumber === 'PINDAH') { const a = Data.tabel('Transaksi')[r], m = Data.tabel('Transaksi')[r + 'm']; F = formBaru(Object.assign(dasar, { dompet: a.dompet_id, tujuan: m.dompet_id, catatan: a.catatan.split(', ').slice(1).join(', ') })); return buka('pindah'); }
       F = formBaru(Object.assign(dasar, { jenis: x.jenis, kat: x.kategori_id, catatan: x.catatan, tanda: (Data.tabel('Hutang')[r] || {}).tipe || '' })); buka('catat');
